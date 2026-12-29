@@ -118,21 +118,32 @@ class ThreatCrowdConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, THREATCROWD_NON_NEG_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATCROWD_NON_NEG_PARAM.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
     def _process_empty_response(self, action_result):
-        return (action_result.set_status(phantom.APP_ERROR, "Received empty response from the server"), None)
+        return (
+            action_result.set_status(phantom.APP_ERROR, "Received empty response from the server"),
+            None,
+        )
 
     def _process_json_response(self, r, action_result):
         # Try a json parse
@@ -140,17 +151,28 @@ class ThreatCrowdConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             error_message = unquote(self._get_error_message_from_exception(e))
-            return (action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. {error_message}"), None)
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. {error_message}"
+                ),
+                None,
+            )
 
         # Check the status code if anything useful was returned
         if (200 <= r.status_code <= 399) and resp_json.get("response_code") == "1":
             return (phantom.APP_SUCCESS, resp_json)
 
         elif resp_json.get("response_code") == "0":
-            return (action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_NOT_FOUND), resp_json)
+            return (
+                action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_NOT_FOUND),
+                resp_json,
+            )
 
         else:
-            return (action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_SERVER_CONNECTION), resp_json)
+            return (
+                action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_SERVER_CONNECTION),
+                resp_json,
+            )
 
     def _process_html_response(self, response, action_result):
         status_code = response.status_code
@@ -161,8 +183,14 @@ class ThreatCrowdConnector(BaseConnector):
             # in the content-type it shows HTML so due this we call _process_json_response.
             return self._process_json_response(response, action_result)
 
-        if 200 <= status_code <= 399 and self.get_action_identifier() == self.ACTION_ID_TEST_CONNECTIVITY:
-            return (action_result.set_status(phantom.APP_SUCCESS, THREATCROWD_SUCC_CONNECTIVITY_TEST), None)
+        if (
+            200 <= status_code <= 399
+            and self.get_action_identifier() == self.ACTION_ID_TEST_CONNECTIVITY
+        ):
+            return (
+                action_result.set_status(phantom.APP_SUCCESS, THREATCROWD_SUCC_CONNECTIVITY_TEST),
+                None,
+            )
 
         try:
             soup = BeautifulSoup(response.text, "html.parser")
@@ -224,10 +252,17 @@ class ThreatCrowdConnector(BaseConnector):
 
         # Make the rest call
         try:
-            r = requests.get(call_url, params=params, headers=self._headers, proxies=self._proxy, timeout=30)
+            r = requests.get(
+                call_url, params=params, headers=self._headers, proxies=self._proxy, timeout=30
+            )
         except Exception as e:
             error_message = unquote(self._get_error_message_from_exception(e))
-            return (action_result.set_status(phantom.APP_ERROR, f"{THREATCROWD_ERROR_SERVER_CONNECTION} {error_message}"), resp_json)
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, f"{THREATCROWD_ERROR_SERVER_CONNECTION} {error_message}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -286,7 +321,9 @@ class ThreatCrowdConnector(BaseConnector):
             response = self._limit_response(response, keys_to_limit, limit)
 
         action_result.add_data(response)
-        action_result.update_summary({"total_objects": limit if limit < total_res and limit != 0 else total_res})
+        action_result.update_summary(
+            {"total_objects": limit if limit < total_res and limit != 0 else total_res}
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -330,7 +367,9 @@ class ThreatCrowdConnector(BaseConnector):
 
         action_result.add_data(response)
 
-        action_result.update_summary({"total_objects": limit if limit < total_res and limit != 0 else total_res})
+        action_result.update_summary(
+            {"total_objects": limit if limit < total_res and limit != 0 else total_res}
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -366,7 +405,9 @@ class ThreatCrowdConnector(BaseConnector):
 
         action_result.add_data(response)
 
-        action_result.update_summary({"total_objects": limit if limit < total_res and limit != 0 else total_res})
+        action_result.update_summary(
+            {"total_objects": limit if limit < total_res and limit != 0 else total_res}
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 

@@ -31,12 +31,16 @@ THREATCROWD_DEFAULT_LIMIT = 10
 THREATCROWD_ERROR_CONNECTIVITY_TEST = "Test connectivity failed"
 THREATCROWD_SUCC_CONNECTIVITY_TEST = "Test connectivity passed"
 THREATCROWD_ERROR_CODE_UNAVAILABLE = "Error code unavailable"
-THREATCROWD_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
-THREATCROWD_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE = (
-    "Error occurred while connecting to the ThreatCrowd server. Please check the asset configuration and|or the action parameters"
+THREATCROWD_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
 )
+THREATCROWD_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE = "Error occurred while connecting to the ThreatCrowd server. Please check the asset configuration and|or the action parameters"
 
 # Integer Validation Keys
 THREATCROWD_VALIDATE_INTEGER = "Please provide a valid integer value in the '{param}' parameter"
-THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM = "Please provide a non-zero positive integer value in the '{param}' parameter"
-THREATCROWD_NON_NEG_PARAM = "Please provide a valid non-negative integer value in the '{param}' parameter"
+THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM = (
+    "Please provide a non-zero positive integer value in the '{param}' parameter"
+)
+THREATCROWD_NON_NEG_PARAM = (
+    "Please provide a valid non-negative integer value in the '{param}' parameter"
+)
