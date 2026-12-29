@@ -27,7 +27,6 @@ from phantom.app import ActionResult, BaseConnector
 
 from threatcrowd_consts import *
 
-
 try:
     from urllib.parse import unquote
 except:
