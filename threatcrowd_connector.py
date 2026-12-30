@@ -25,7 +25,7 @@ import requests
 from bs4 import BeautifulSoup
 from phantom.app import ActionResult, BaseConnector
 
-from threatcrowd_consts import *
+import threatcrowd_consts as consts
 
 try:
     from urllib.parse import unquote
@@ -69,7 +69,7 @@ class ThreatCrowdConnector(BaseConnector):
 
         config = self.get_config()
         # Get the base URL from the consts file
-        self._base_url = THREATCROWD_BASE_URL
+        self._base_url = consts.THREATCROWD_BASE_URL
 
         # Initialize the headers here for use elsewhere
         self._headers = {"Accept": "application/json"}
@@ -77,7 +77,7 @@ class ThreatCrowdConnector(BaseConnector):
         self.set_validator("ipv6", self._is_ipv6)
 
         # The URI is initialized and is used in every rest endpoint call
-        self._api_uri = THREATCROWD_API_URI
+        self._api_uri = consts.THREATCROWD_API_URI
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
         if "HTTP_PROXY" in env_vars:
@@ -97,8 +97,8 @@ class ThreatCrowdConnector(BaseConnector):
         :param e: Exception object
         :return: error message
         """
-        error_code = THREATCROWD_ERROR_CODE_UNAVAILABLE
-        error_message = THREATCROWD_ERROR_MESSAGE_UNAVAILABLE
+        error_code = consts.THREATCROWD_ERROR_CODE_UNAVAILABLE
+        error_message = consts.THREATCROWD_ERROR_MESSAGE_UNAVAILABLE
 
         try:
             if e.args:
@@ -106,7 +106,7 @@ class ThreatCrowdConnector(BaseConnector):
                     error_code = e.args[0]
                     error_message = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = THREATCROWD_ERROR_CODE_UNAVAILABLE
+                    error_code = consts.THREATCROWD_ERROR_CODE_UNAVAILABLE
                     error_message = e.args[0]
         except:
             pass
@@ -118,22 +118,23 @@ class ThreatCrowdConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)
+                        phantom.APP_ERROR, consts.THREATCROWD_VALIDATE_INTEGER.format(param=key)
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATCROWD_VALIDATE_INTEGER.format(param=key)
+                    phantom.APP_ERROR, consts.THREATCROWD_VALIDATE_INTEGER.format(param=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATCROWD_NON_NEG_PARAM.format(param=key)
+                    phantom.APP_ERROR, consts.THREATCROWD_NON_NEG_PARAM.format(param=key)
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM.format(param=key)
+                    phantom.APP_ERROR,
+                    consts.THREATCROWD_NON_ZERO_NON_NEG_INVALID_PARAM.format(param=key),
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -163,13 +164,15 @@ class ThreatCrowdConnector(BaseConnector):
 
         elif resp_json.get("response_code") == "0":
             return (
-                action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_NOT_FOUND),
+                action_result.set_status(phantom.APP_ERROR, consts.THREATCROWD_ERROR_NOT_FOUND),
                 resp_json,
             )
 
         else:
             return (
-                action_result.set_status(phantom.APP_ERROR, THREATCROWD_ERROR_SERVER_CONNECTION),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.THREATCROWD_ERROR_SERVER_CONNECTION
+                ),
                 resp_json,
             )
 
@@ -187,7 +190,9 @@ class ThreatCrowdConnector(BaseConnector):
             and self.get_action_identifier() == self.ACTION_ID_TEST_CONNECTIVITY
         ):
             return (
-                action_result.set_status(phantom.APP_SUCCESS, THREATCROWD_SUCC_CONNECTIVITY_TEST),
+                action_result.set_status(
+                    phantom.APP_SUCCESS, consts.THREATCROWD_SUCC_CONNECTIVITY_TEST
+                ),
                 None,
             )
 
@@ -258,7 +263,8 @@ class ThreatCrowdConnector(BaseConnector):
             error_message = unquote(self._get_error_message_from_exception(e))
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, f"{THREATCROWD_ERROR_SERVER_CONNECTION} {error_message}"
+                    phantom.APP_ERROR,
+                    f"{consts.THREATCROWD_ERROR_SERVER_CONNECTION} {error_message}",
                 ),
                 resp_json,
             )
@@ -297,15 +303,17 @@ class ThreatCrowdConnector(BaseConnector):
 
         params = {}
 
-        params["domain"] = param[THREATCROWD_JSON_DOMAIN]
+        params["domain"] = param[consts.THREATCROWD_JSON_DOMAIN]
 
-        limit = param.get(THREATCROWD_JSON_LIMIT, THREATCROWD_DEFAULT_LIMIT)
-        ret_val, limit = self._validate_integer(action_result, limit, THREATCROWD_JSON_LIMIT, True)
+        limit = param.get(consts.THREATCROWD_JSON_LIMIT, consts.THREATCROWD_DEFAULT_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, limit, consts.THREATCROWD_JSON_LIMIT, True
+        )
         if phantom.is_fail(ret_val):
             self.debug_print("Error occurred while validating the integer")
             return action_result.get_status()
 
-        endpoint = THREATCROWD_DOMAIN_URI
+        endpoint = consts.THREATCROWD_DOMAIN_URI
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params)
 
@@ -334,15 +342,17 @@ class ThreatCrowdConnector(BaseConnector):
 
         params = {}
 
-        params["email"] = param[THREATCROWD_JSON_EMAIL]
+        params["email"] = param[consts.THREATCROWD_JSON_EMAIL]
 
-        limit = param.get(THREATCROWD_JSON_LIMIT, THREATCROWD_DEFAULT_LIMIT)
-        ret_val, limit = self._validate_integer(action_result, limit, THREATCROWD_JSON_LIMIT, True)
+        limit = param.get(consts.THREATCROWD_JSON_LIMIT, consts.THREATCROWD_DEFAULT_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, limit, consts.THREATCROWD_JSON_LIMIT, True
+        )
         if phantom.is_fail(ret_val):
             self.debug_print("Error occurred while validating the integer")
             return action_result.get_status()
 
-        endpoint = THREATCROWD_EMAIL_URI
+        endpoint = consts.THREATCROWD_EMAIL_URI
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params)
 
@@ -380,15 +390,17 @@ class ThreatCrowdConnector(BaseConnector):
 
         params = {}
 
-        params["ip"] = param[THREATCROWD_JSON_IP]
+        params["ip"] = param[consts.THREATCROWD_JSON_IP]
 
-        limit = param.get(THREATCROWD_JSON_LIMIT, THREATCROWD_DEFAULT_LIMIT)
-        ret_val, limit = self._validate_integer(action_result, limit, THREATCROWD_JSON_LIMIT, True)
+        limit = param.get(consts.THREATCROWD_JSON_LIMIT, consts.THREATCROWD_DEFAULT_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, limit, consts.THREATCROWD_JSON_LIMIT, True
+        )
         if phantom.is_fail(ret_val):
             self.debug_print("Error occurred while validating the integer")
             return action_result.get_status()
 
-        endpoint = THREATCROWD_IP_URI
+        endpoint = consts.THREATCROWD_IP_URI
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params)
 
@@ -419,9 +431,9 @@ class ThreatCrowdConnector(BaseConnector):
         params = {}
 
         # Populate the params
-        params["resource"] = param[THREATCROWD_JSON_FILE]
+        params["resource"] = param[consts.THREATCROWD_JSON_FILE]
 
-        endpoint = THREATCROWD_FILE_URI
+        endpoint = consts.THREATCROWD_FILE_URI
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params)
 
@@ -453,10 +465,10 @@ class ThreatCrowdConnector(BaseConnector):
 
         ret_val, _response = self._make_rest_call(endpoint, action_result, params)
         if phantom.is_fail(ret_val):
-            self.save_progress(THREATCROWD_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.THREATCROWD_ERROR_CONNECTIVITY_TEST)
             return action_result.get_status()
 
-        self.save_progress(THREATCROWD_SUCC_CONNECTIVITY_TEST)
+        self.save_progress(consts.THREATCROWD_SUCC_CONNECTIVITY_TEST)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def handle_action(self, param):
