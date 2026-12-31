@@ -1,7 +1,7 @@
 # ThreatCrowd
 
 Publisher: Splunk <br>
-Connector Version: 2.1.5 <br>
+Connector Version: 2.1.6 <br>
 Product Vendor: ThreatCrowd <br>
 Product Name: ThreatCrowd <br>
 Minimum Product Version: 7.0.0
