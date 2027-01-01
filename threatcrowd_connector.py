@@ -29,7 +29,7 @@ import threatcrowd_consts as consts
 
 try:
     from urllib.parse import unquote
-except:
+except BaseException:
     from urllib import unquote
 
 
@@ -59,7 +59,7 @@ class ThreatCrowdConnector(BaseConnector):
 
         try:
             ipaddress.ip_address(ip_address_input)
-        except:
+        except BaseException:
             return False
 
         return True
@@ -108,7 +108,7 @@ class ThreatCrowdConnector(BaseConnector):
                 elif len(e.args) == 1:
                     error_code = consts.THREATCROWD_ERROR_CODE_UNAVAILABLE
                     error_message = e.args[0]
-        except:
+        except BaseException:
             pass
 
         return f"Error Code: {error_code}. Error Message: {error_message}"
@@ -122,7 +122,7 @@ class ThreatCrowdConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR, consts.THREATCROWD_VALIDATE_INTEGER.format(param=key)
                 ), None
@@ -205,7 +205,7 @@ class ThreatCrowdConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
